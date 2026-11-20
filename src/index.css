@@ -1,0 +1,42 @@
+:root {
+  --ink: #0c0d0c;
+  --cream: #f5efe2;
+  --muted: #aaa69d;
+  --control-edge: #f5efe242;
+  --control-accent: #bdc9ae;
+  --page-gutter: 36px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+  font-family: 'Manrope Variable', 'PingFang TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei', system-ui, sans-serif;
+  color: var(--cream);
+  background: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+
+:focus-visible {
+  outline: 2px solid #eccba0;
+  outline-offset: 4px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --page-gutter: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  :root { --page-gutter: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

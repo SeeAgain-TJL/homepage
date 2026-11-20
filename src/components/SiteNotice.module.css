@@ -1,0 +1,32 @@
+.notice {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 24px;
+  text-align: center;
+  color: #fbf6e9;
+  background: linear-gradient(#152c33ab, #101f21cf),
+    url('/images/hero/seceda/still-1440.webp') center / cover, #193035;
+}
+@media (orientation: portrait) and (max-width: 720px) {
+  .notice {
+    background-image: linear-gradient(#152c33ab, #101f21cf), url('/images/hero/seceda/portrait-720.webp');
+  }
+}
+.message h1 { font-size: clamp(32px, 5vw, 60px); font-weight: 550; }
+.message h1:lang(en) {
+  font: italic 400 clamp(54px, 7vw, 88px)/1.1 'Instrument Serif', Georgia, serif;
+}
+.message p { margin-block: 14px 25px; line-height: 1.6; }
+.message a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-inline: 20px;
+  border: 1px solid #e5ead575;
+  border-radius: 99px;
+  color: inherit;
+  font-size: 14px;
+}
+.message a:is(:hover, :focus-visible) { background: #f5f1df; color: #1b332e; }
