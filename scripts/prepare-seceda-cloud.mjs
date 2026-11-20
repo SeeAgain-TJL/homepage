@@ -33,6 +33,7 @@ const raw = join(work, 'cycle.yuv');
 try {
   execFileSync(process.env.PYTHON || 'python', [fileURLToPath(new URL('make-cloud-loop.py', import.meta.url)), source, ffmpeg, raw], { stdio: 'inherit' });
   encodeLoop(raw);
+  execFileSync(process.execPath, [fileURLToPath(new URL('prepare-lite-films.mjs', import.meta.url)), ffmpeg], { stdio: 'inherit' });
 } finally {
   await rm(raw, { force: true });
   await rmdir(work);

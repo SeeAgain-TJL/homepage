@@ -7,26 +7,49 @@ const uhd = '(min-width: 2400px), (min-width: 1440px) and (min-resolution: 1.75d
 const reduced = '(prefers-reduced-motion: reduce)';
 const clamp = (v: number, n: number) => Math.max(-n, Math.min(n, v));
 
+type ConnectionHint = { saveData?: boolean; downlink?: number; effectiveType?: string };
 function getShot() {
-  if (matchMedia(reduced).matches) return null;
-  return matchMedia(portrait).matches ? 'portrait' : matchMedia(uhd).matches ? 'uhd' : 'wide';
+  const net = (navigator as Navigator & { connection?: ConnectionHint }).connection;
+  if (matchMedia(reduced).matches || net?.saveData) return null;
+  const compact = (net?.downlink ?? Infinity) < 7 || /^(slow-2g|2g|3g)$/.test(net?.effectiveType ?? '');
+  if (matchMedia(portrait).matches) return compact ? 'portrait-lite' : 'portrait';
+  return compact ? 'wide-lite' : matchMedia(uhd).matches ? 'uhd' : 'wide';
 }
 
 function Film({ source }: { source: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current!;
-    const play = () => {
-      if (document.hidden) video.pause();
-      else void video.play().catch(() => { /* The camera still works on the poster. */ });
+    const controller = new AbortController();
+    let url: string | undefined;
+    let started = false;
+    const load = async () => {
+      // On constrained links a progressive start repeatedly drains the buffer.
+      // Cache one complete short cycle; the camera moves on the poster meanwhile.
+      const response = await fetch(`${media}/${source}.mp4?cut=cycle-1`, { signal: controller.signal });
+      if (!response.ok) throw Error(`Film unavailable: ${response.status}`);
+      const blob = await response.blob();
+      if (controller.signal.aborted) return;
+      url = URL.createObjectURL(blob);
+      video.src = url;
+      if (!document.hidden) await video.play();
     };
-    play();
-    document.addEventListener('visibilitychange', play);
-    return () => { document.removeEventListener('visibilitychange', play); video.pause(); };
-  }, []);
-  // Show once. The MP4 itself is cyclic; never hide a playing film at its seam.
-  return <video ref={ref} className={styles.film} src={`${media}/${source}.mp4?cut=cycle-1`}
-    muted loop playsInline preload="metadata" disablePictureInPicture
+    const sync = () => {
+      if (document.hidden) video.pause();
+      else if (url) void video.play().catch(() => {});
+      else if (!started) { started = true; void load().catch(() => { /* Poster stays interactive. */ }); }
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      controller.abort();
+      document.removeEventListener('visibilitychange', sync);
+      video.pause();
+      if (url) { video.removeAttribute('src'); video.load(); URL.revokeObjectURL(url); }
+    };
+  }, [source]);
+  return <video ref={ref} className={styles.film} data-shot={source}
+    muted loop playsInline disablePictureInPicture
     onPlaying={e => { e.currentTarget.dataset.visible = 'true'; }}
     onError={e => { e.currentTarget.dataset.visible = 'false'; }} />;
 }

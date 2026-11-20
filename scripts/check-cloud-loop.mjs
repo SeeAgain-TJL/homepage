@@ -1,9 +1,9 @@
-// Run after generating the three production films: node scripts/check-cloud-loop.mjs [ffmpeg]
+// Run after generating the production films: node scripts/check-cloud-loop.mjs [ffmpeg]
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-for (const name of ['portrait', 'wide', 'uhd']) {
+for (const name of ['portrait', 'wide', 'uhd', 'portrait-lite', 'wide-lite']) {
   const file = fileURLToPath(new URL(`../public/images/hero/seceda/${name}.mp4`, import.meta.url));
   const size = 256 * 144;
   const frames = execFileSync(process.argv[2] || 'ffmpeg', ['-loglevel', 'error', '-i', file, '-an',
