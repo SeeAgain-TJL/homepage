@@ -1,12 +1,16 @@
-.camera, .exposure, .poster, .poster img, .film { position: absolute; inset: 0; }
-.camera { pointer-events: none; }
-.poster img, .film { width: 100%; height: 100%; object-fit: cover; }
-.film { opacity: 0; transition: opacity 320ms ease-out; }
-.film[data-visible='true'] { opacity: 1; }
+.camera, .poster, .pass, .land, .camera img, .weather { position: absolute; inset: 0; pointer-events: none; }
+.camera img, .weather { width: 100%; height: 100%; object-fit: cover; }
+/* The static matte is rasterized on the STILL, not multiplied into each
+   decoded video frame. Both pictures reuse the same downloaded image. */
+.pass { opacity: 0; transition: opacity 300ms ease-out; }
+@supports (mask-image: url('')) {
+  .land { mask: url('/images/hero/seceda/cloud-wide-land.png') center / cover no-repeat; }
+  .pass[data-shot='cloud-portrait'] .land { mask-image: url('/images/hero/seceda/cloud-portrait-land.png'); }
+  .pass[data-visible='true'] { opacity: 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  /* Keep enough negative space around the frame for the maximum input offset. */
-  .camera { inset: -16px; will-change: transform; }
-  .exposure { animation: breathe 17s ease-in-out infinite alternate; transform-origin: 60% 53%; }
-  .camera[data-hidden='true'] .exposure { animation-play-state: paused; }
-  @keyframes breathe { from { transform: scale(1); } to { transform: scale(1.032); } }
+  .camera { inset: -16px -26px; }
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .camera { inset: -5px -14px; }
 }

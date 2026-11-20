@@ -15,23 +15,23 @@ export function Hero() {
       <Landscape />
       <h1 id="home-title" className={styles.srOnly}>Tingjieli 的個人首頁</h1>
       <div className={styles.intro} aria-hidden={!intro}>
-        <p className={styles.quote} lang="en">
+        <p className={styles.quote} lang="en" data-ink>
           <span>Fear knocks.</span>{' '}
           <em>Courage opens the door.</em>
         </p>
       </div>
       <div className={styles.afterword} lang="en" aria-hidden={intro}>
-        <h2 className={styles.headline}>Build your <em>future</em> now</h2>
-        <p className={styles.caption}>If you want something you’ve never had, you have to do something you’ve never done.</p>
+        <h2 className={styles.headline} data-ink><span className={styles.titleInk}>Build your <em>future<svg aria-hidden="true" viewBox="0 0 100 9" preserveAspectRatio="none"><path pathLength="1" d="M2 7 Q40 0 98 4" /></svg></em> now</span></h2>
+        <p className={styles.caption} data-ink>If you want something you’ve never had, you have to do something you’ve never done.</p>
       </div>
       <footer className={styles.signoff} aria-label="個人簡介" aria-hidden={intro}>
         <div className={styles.signoffContent}>
-          <div lang="en">
+          <div className={styles.colophon} lang="en" data-ink>
             <p className={styles.kicker}>TINGJIELI · PERSONAL SPACE</p>
             <h2 className={styles.signoffTitle}>A life in <em>progress.</em></h2>
             <p className={styles.signoffNote}>Things I build, places I explore, and moments I want to remember.</p>
           </div>
-          <div className={styles.translation} lang="zh-Hans">
+          <div className={`${styles.colophon} ${styles.translation}`} lang="zh-Hans" data-ink>
             <p className={styles.translationTitle}>人生，未完待续。</p>
             <p className={styles.signoffNote}>记录我所创建的事物、探索的地方，以及那些值得珍藏的瞬间。</p>
           </div>

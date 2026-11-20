@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-for (const name of ['portrait', 'wide', 'uhd', 'portrait-lite', 'wide-lite']) {
+for (const name of ['cloud-wide', 'cloud-portrait']) {
   const file = fileURLToPath(new URL(`../public/images/hero/seceda/${name}.mp4`, import.meta.url));
   const size = 256 * 144;
   const frames = execFileSync(process.argv[2] || 'ffmpeg', ['-loglevel', 'error', '-i', file, '-an',

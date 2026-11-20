@@ -40,12 +40,15 @@ export function Navbar() {
   return (
     <header className={styles.header}>
       <a href="/" className={styles.home} aria-current="page" aria-label="TJL 首頁">
-        <img className={styles.mark} src="/tjl-mark.png" width="320" height="233" alt="" />
+        <span className={styles.signature}>
+          <img className={styles.mark} src="/tjl-mark.png" width="320" height="233" alt="" />
+          <svg className={styles.stroke} viewBox="0 0 80 9" aria-hidden="true"><path pathLength="1" d="M3 7 C18 3 42 1 68 3 L77 4" /></svg>
+        </span>
       </a>
       <nav ref={navRef} className={styles.nav} aria-label="個人網站">
         {sites.map(site => <SiteLink key={site.id} site={site} />)}
       </nav>
-      <div className={styles.contact}>
+      <div className={styles.contact} data-ink>
         <button type="button" className={styles.contactButton} lang="en" popoverTarget="contact-panel">
           Contact <Plus size={14} strokeWidth={1.7} aria-hidden="true" />
         </button>

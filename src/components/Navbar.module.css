@@ -136,3 +136,22 @@
 @media (max-width: 360px) {
   .nav { gap: 0 6px; padding-inline: 4px; }
 }
+
+/* Stationary hit boxes; the ink, not the mouse target, moves. */
+.signature { position: relative; display: block; pointer-events: none; transform-origin: 38% 66%; }
+.stroke { position: absolute; inset: auto 0 -5px; width: 100%; height: 9px; fill: none; stroke: #f4d7a1; stroke-width: 1.35; stroke-linecap: round; }
+.stroke path { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.home:focus-visible .stroke path { opacity: 1; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .signature, .stroke path { transition: transform 420ms var(--ease-spring), stroke-dashoffset 430ms var(--ease-spring), opacity 180ms ease; }
+  .home:focus-visible .signature { transform: translateY(-2px) rotate(-4deg) scale(1.14); }
+  .home:active .signature { transform: scale(.96); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* The headline and footnotes carry the signature, without being pretend links. */
+  :global(#root):has([data-ink]:hover, nav a:hover, nav a:focus-visible) .signature { transform: translate(2px,-1px) rotate(-2deg) scale(1.09); }
+  :global(#root):has([data-ink]:hover) .stroke path { opacity: 1; stroke-dashoffset: .42; }
+  .home:hover .signature { transform: translate(3px,-2px) rotate(-4deg) scale(1.17); }
+  .home:hover .stroke path { opacity: 1; stroke-dashoffset: 0; }
+  .contactButton:hover svg { transform: rotate(90deg); }
+}
