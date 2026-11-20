@@ -65,7 +65,7 @@ export function Hero() {
           </div>
           <div className={styles.translation} lang="zh-Hans">
             <p className={styles.translationTitle}>人生，未完待续。</p>
-            <p className={styles.signoffNote}>记录我创造的事物、探索的地方，以及那些值得珍藏的瞬间。</p>
+            <p className={styles.signoffNote}>记录我所创建的事物、探索的地方，以及那些值得珍藏的瞬间。</p>
           </div>
         </div>
       </footer>

@@ -9,3 +9,4 @@
 - The English opening uses self-hosted Instrument Serif regular and italic (https://github.com/google/fonts/tree/main/ofl/instrumentserif). Its SIL Open Font License is in `public/fonts/instrument-serif-OFL.txt`.
 - The transparent TJL mark is extracted from the owner-supplied mountain monogram. The supplied AI layout was used as art direction, not baked into the landscape.
 - Manrope is bundled by Fontsource. Its SIL Open Font License is in `public/fonts/manrope-OFL.txt`.
+- The Chinese signoff uses a self-hosted Noto Serif SC subset with Simplified Chinese punctuation; its SIL Open Font License is in `public/fonts/noto-serif-sc-OFL.txt`.
