@@ -1,50 +1,18 @@
 import { useEffect, useState } from 'react';
+import { Landscape } from './Landscape';
 import styles from './Hero.module.css';
 
-const media = '/images/hero/seceda';
-const portraitQuery = '(max-width: 720px) and (orientation: portrait)';
-const uhdQuery = '(min-width: 2400px), (min-width: 1440px) and (min-resolution: 1.75dppx)';
-const motionQuery = '(prefers-reduced-motion: reduce)';
-
-function getShot() {
-  if (matchMedia(motionQuery).matches) return null;
-  if (matchMedia(portraitQuery).matches) return 'portrait';
-  return matchMedia(uhdQuery).matches ? 'uhd' : 'wide';
-}
-
-function OpeningShot({ source }: { source: string }) {
-  const [ready, setReady] = useState(false);
-  return <video className={styles.video} data-visible={ready} src={`${media}/${source}.mp4`}
-    muted autoPlay playsInline preload="metadata" aria-hidden="true" disablePictureInPicture
-    onPlaying={() => setReady(true)} onError={() => setReady(false)} />;
-}
-
 export function Hero() {
-  const [shot, setShot] = useState(getShot);
   const [intro, setIntro] = useState(true);
 
   useEffect(() => {
-    const queries = [portraitQuery, uhdQuery, motionQuery].map(q => matchMedia(q));
-    const update = () => setShot(getShot());
-    queries.forEach(q => q.addEventListener('change', update));
     const timer = window.setTimeout(() => setIntro(false), 3000);
-    return () => {
-      queries.forEach(q => q.removeEventListener('change', update));
-      window.clearTimeout(timer);
-    };
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (
     <section className={styles.hero} aria-labelledby="home-title" data-intro={intro}>
-      <picture className={styles.poster} aria-hidden="true">
-        <source media={portraitQuery}
-          srcSet={`${media}/portrait-720.webp 720w, ${media}/portrait-1200.webp 1200w`}
-          sizes="(max-aspect-ratio: 2/3) 67vh, 100vw" />
-        <img src={`${media}/still-1920.webp`}
-          srcSet={`${media}/still-1440.webp 1440w, ${media}/still-1920.webp 1920w, ${media}/still-3840.webp 3840w`}
-          sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" width="1920" height="1080" fetchPriority="high" />
-      </picture>
-      {shot && <OpeningShot key={shot} source={shot} />}
+      <Landscape />
       <h1 id="home-title" className={styles.srOnly}>Tingjieli 的個人首頁</h1>
       <div className={styles.intro} aria-hidden={!intro}>
         <p className={styles.quote} lang="en">

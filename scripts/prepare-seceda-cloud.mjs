@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, rmdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import sharp from 'sharp';
 
 const [source, ffmpeg = 'ffmpeg'] = process.argv.slice(2);
@@ -25,15 +27,28 @@ await Promise.all([
   ...[720, 1200].map(width => sharp(frame).extract(crop).resize({ width }).webp({ quality: 93 }).toFile(out(`portrait-${width}.webp`))),
 ]);
 
-// A short shot (108 frames at 24 fps), not a loop: the browser holds the last frame.
-for (const [name, width, height, rate, buffer] of [
-  ['portrait', 1080, 1620, '6M', '10M'], ['wide', 2560, 1440, '9M', '15M'], ['uhd', 3840, 2160, '17M', '28M'],
-]) {
-  const filters = ['fps=24', grade];
-  if (name === 'portrait') filters.push(`crop=${crop.width}:${crop.height}:${crop.left}:${crop.top}`);
-  filters.push(`scale=${width}:${height}:flags=lanczos`, 'setsar=1', 'format=yuv420p');
-  execFileSync(ffmpeg, [...input, '-an', '-frames:v', '108', '-filter_threads', '4', '-vf', filters.join(','),
-    '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-threads', '5', '-maxrate', rate, '-bufsize', buffer,
-    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-    '-movflags', '+faststart', out(`${name}.mp4`)], { stdio: 'inherit' });
+// The compositor is an offline authoring tool. Deploy only the single-encoder outputs.
+const work = await mkdtemp(join(tmpdir(), 'tjl-cloud-loop-'));
+const raw = join(work, 'cycle.yuv');
+try {
+  execFileSync(process.env.PYTHON || 'python', [fileURLToPath(new URL('make-cloud-loop.py', import.meta.url)), source, ffmpeg, raw], { stdio: 'inherit' });
+  encodeLoop(raw);
+} finally {
+  await rm(raw, { force: true });
+  await rmdir(work);
+}
+function encodeLoop(raw) {
+  for (const [name, width, height, rate, buffer] of [
+    ['portrait', 1080, 1620, '6M', '10M'], ['wide', 2560, 1440, '9M', '15M'], ['uhd', 3840, 2160, '17M', '28M'],
+  ]) {
+    const filters = ['fps=24', grade];
+    if (name === 'portrait') filters.push(`crop=${crop.width}:${crop.height}:${crop.left}:${crop.top}`);
+    filters.push(`scale=${width}:${height}:flags=lanczos`, 'setsar=1', 'format=yuv420p');
+    execFileSync(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pixel_format', 'yuv420p',
+      '-video_size', '3840x2160', '-framerate', '24', '-colorspace', 'bt709', '-color_range', 'tv', '-i', raw,
+      '-an', '-frames:v', '192', '-filter_threads', '4', '-vf', filters.join(','), '-g', '48', '-keyint_min', '48', '-sc_threshold', '0',
+      '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-threads', '5', '-maxrate', rate, '-bufsize', buffer,
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+      '-movflags', '+faststart', out(`${name}.mp4`)], { stdio: 'inherit' });
+  }
 }

@@ -1,15 +1,48 @@
+import { useEffect, useRef } from 'react';
 import { ArrowUpRight, Mail, Plus } from 'lucide-react';
 import { sites } from '../data/sites';
 import { SiteLink } from './SiteLink';
 import styles from './Navbar.module.css';
 
 export function Navbar() {
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current!;
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    let hovered: HTMLAnchorElement | null = null;
+    const draw = () => {
+      const link = hovered ?? nav.querySelector<HTMLAnchorElement>('a:focus-visible');
+      if (!link) { delete nav.dataset.aim; delete nav.dataset.glide; return; }
+      if (nav.dataset.aim) nav.dataset.glide = 'on';
+      nav.style.setProperty('--aim-x', `${link.offsetLeft}px`);
+      nav.style.setProperty('--aim-y', `${link.offsetTop + 5}px`);
+      nav.style.setProperty('--aim-w', `${link.offsetWidth}px`);
+      nav.style.setProperty('--aim-h', `${link.offsetHeight - 10}px`);
+      nav.dataset.aim = 'on';
+    };
+    const aim = (e: PointerEvent) => {
+      const link = e.target instanceof Element ? e.target.closest('a') : null;
+      // Keep the pill in flight across the empty space between two links.
+      if (link && link !== hovered) { hovered = link; draw(); }
+    };
+    const release = () => { hovered = null; draw(); };
+    nav.addEventListener('pointerover', aim, options);
+    nav.addEventListener('pointerleave', release, options);
+    nav.addEventListener('pointercancel', release, options);
+    nav.addEventListener('pointerup', e => { if (e.pointerType === 'touch') release(); }, options);
+    nav.addEventListener('focusin', release, options);
+    nav.addEventListener('focusout', () => queueMicrotask(draw), options);
+    const observer = new ResizeObserver(draw);
+    observer.observe(nav);
+    return () => { listeners.abort(); observer.disconnect(); };
+  }, []);
   return (
     <header className={styles.header}>
       <a href="/" className={styles.home} aria-current="page" aria-label="TJL 首頁">
         <img className={styles.mark} src="/tjl-mark.png" width="320" height="233" alt="" />
       </a>
-      <nav className={styles.nav} aria-label="個人網站">
+      <nav ref={navRef} className={styles.nav} aria-label="個人網站">
         {sites.map(site => <SiteLink key={site.id} site={site} />)}
       </nav>
       <div className={styles.contact}>
