@@ -1,4 +1,3 @@
-import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { PageTransition } from './components/PageTransition';
 import { SiteNotice } from './components/SiteNotice';
@@ -11,7 +10,6 @@ export default function App() {
 
   return (
     <>
-      <Navbar />
       <main>
         <Hero />
       </main>

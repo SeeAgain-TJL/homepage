@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Mail, Plus } from 'lucide-react';
 import { sites } from '../data/sites';
 import { SiteLink } from './SiteLink';
@@ -6,6 +6,27 @@ import styles from './Navbar.module.css';
 
 export function Navbar() {
   const navRef = useRef<HTMLElement>(null);
+  const contactRef = useRef<HTMLDivElement>(null);
+  const contactButton = useRef<HTMLButtonElement>(null);
+  const [contactOpen, setContactOpen] = useState(false);
+
+  useEffect(() => {
+    if (!contactOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !contactRef.current?.contains(event.target)) setContactOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setContactOpen(false);
+      contactButton.current?.focus();
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [contactOpen]);
   useEffect(() => {
     const nav = navRef.current!;
     const listeners = new AbortController();
@@ -48,11 +69,19 @@ export function Navbar() {
       <nav ref={navRef} className={styles.nav} aria-label="個人網站">
         {sites.map(site => <SiteLink key={site.id} site={site} />)}
       </nav>
-      <div className={styles.contact} data-ink>
-        <button type="button" className={styles.contactButton} lang="en" popoverTarget="contact-panel">
+      <div ref={contactRef} className={styles.contact} data-ink>
+        <button
+          ref={contactButton}
+          type="button"
+          className={styles.contactButton}
+          lang="en"
+          aria-controls="contact-panel"
+          aria-expanded={contactOpen}
+          onClick={() => setContactOpen(open => !open)}
+        >
           Contact <Plus size={14} strokeWidth={1.7} aria-hidden="true" />
         </button>
-        <aside id="contact-panel" popover="auto" className={styles.contactPanel} aria-label="聯絡方式">
+        <aside id="contact-panel" hidden={!contactOpen} className={styles.contactPanel} aria-label="聯絡方式">
           <a className={styles.email} href="mailto:13668016203@163.com">
             寫封郵件
             <Mail size={16} aria-hidden="true" />

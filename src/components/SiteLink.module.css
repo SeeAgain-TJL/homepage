@@ -18,7 +18,7 @@
   transition: transform 180ms var(--ease-spring);
 }
 .link:active { transform: scale(.96); }
-.icon { display: grid; overflow: hidden; }
+.icon { flex-shrink: 0; display: grid; overflow: hidden; }
 .icon svg { grid-area: 1 / 1; transition: translate 320ms var(--ease-spring); }
 .icon svg + svg { translate: -115% 115%; }
 .link:focus-visible { outline-offset: 0; }
@@ -26,9 +26,15 @@
   .link:hover .icon svg:first-child { translate: 115% -115%; }
   .link:hover .icon svg + svg { translate: 0 0; }
 }
-@media (max-width: 640px) {
-  .link { min-height: 44px; padding-inline: 8px; font-size: 13px; }
-}
-@media (max-width: 360px) {
-  .link { padding-inline: 5px; gap: 3px; letter-spacing: 0; }
+@media (max-width: 720px) {
+  .link {
+    min-height: 44px;
+    min-width: 0;
+    padding-inline: clamp(5px, calc(8vw - 22px), 8px);
+    gap: 4px;
+    font-size: .8125rem;
+    white-space: normal;
+    text-align: center;
+  }
+  .link > span:first-child { overflow-wrap: anywhere; }
 }

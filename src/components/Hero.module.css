@@ -20,7 +20,18 @@
   font-weight: 500;
   font-display: swap;
 }
-.hero { position: relative; isolation: isolate; min-height: max(360px, 100svh); touch-action: pan-y pinch-zoom; overflow: hidden; background: #183944; }
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* A growing header or footer must make room instead of covering the title. */
+  grid-template: auto auto minmax(104px, 1fr) auto / minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  touch-action: pan-y pinch-zoom;
+  overflow: hidden;
+  background: #183944;
+}
 .intro { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -60,10 +71,11 @@
 
 /* Keep this second beat on the same left edge as the mark, outside the ridgeline. */
 .afterword {
-  position: absolute;
-  inset-block-start: max(clamp(110px, 15svh, 148px), calc(env(safe-area-inset-top) + 84px));
-  inset-inline-start: max(var(--page-gutter), env(safe-area-inset-left));
-  inline-size: min(32rem, calc(100% - 2 * var(--page-gutter)));
+  position: relative;
+  margin-block-start: 32px;
+  margin-block-start: clamp(30px, calc(15svh - 77px), 71px);
+  margin-inline: max(var(--page-gutter), env(safe-area-inset-left)) max(var(--page-gutter), env(safe-area-inset-right));
+  max-inline-size: 32rem;
   color: #fff9ec;
   isolation: isolate;
   pointer-events: none;
@@ -108,8 +120,8 @@
 /* The live shot is the surface: soften only the strip behind the text. */
 .signoff {
   --delay: 1500ms;
-  position: absolute;
-  inset: auto 0 0;
+  position: relative;
+  grid-row: 4;
   visibility: hidden;
   transition: visibility 0s var(--delay);
 }
@@ -175,19 +187,18 @@
 }
 
 @media (max-width: 720px) {
-  .afterword { inset-block-start: max(136px, calc(env(safe-area-inset-top) + 126px)); }
+  .afterword { margin-block-start: 26px; }
   .headline { font-size: clamp(35px, 8.5vw, 45px); }
   .caption { max-inline-size: 32ch; margin-block-start: 8px; }
   .afterword::before { inset: -60% 0 -65% -38%; }
-  .signoffContent { display: grid; gap: 8px; padding-block-start: 12px; }
-  .translation { border-block-start: 1px solid rgb(255 250 232 / 26%); padding-block-start: 7px; }
-  .translationTitle { font-size: 15px; margin-block-end: 2px; }
+  .signoffContent { padding-block-start: 12px; }
+  .signoffNote { font-size: .75rem; text-wrap: balance; }
 }
-@media (max-height: 520px) and (max-width: 720px) {
-  .hero { min-height: 520px; }
+@media (max-width: 720px), (max-height: 520px) and (pointer: coarse) {
+  .translation { display: none; }
 }
 @media (max-height: 460px) and (min-width: 721px) {
-  .afterword { inset-block-start: max(92px, calc(env(safe-area-inset-top) + 78px)); }
+  .afterword { margin-block-start: 18px; }
   .headline { font-size: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {

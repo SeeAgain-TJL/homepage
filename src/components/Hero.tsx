@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Landscape } from './Landscape';
+import { Navbar } from './Navbar';
 import styles from './Hero.module.css';
 
 export function Hero() {
@@ -13,6 +14,7 @@ export function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="home-title" data-intro={intro}>
       <Landscape />
+      <Navbar />
       <h1 id="home-title" className={styles.srOnly}>Tingjieli 的個人首頁</h1>
       <div className={styles.intro} aria-hidden={!intro}>
         <p className={styles.quote} lang="en" data-ink>
@@ -29,11 +31,11 @@ export function Hero() {
           <div className={styles.colophon} lang="en" data-ink>
             <p className={styles.kicker}>TINGJIELI · PERSONAL SPACE</p>
             <h2 className={styles.signoffTitle}>A life in <em>progress.</em></h2>
-            <p className={styles.signoffNote}>Things I build, places I explore, and moments I want to remember.</p>
+            <p className={styles.signoffNote}>Pessimists are always right; optimists keep moving forward.</p>
           </div>
           <div className={`${styles.colophon} ${styles.translation}`} lang="zh-Hans" data-ink>
             <p className={styles.translationTitle}>人生，未完待续。</p>
-            <p className={styles.signoffNote}>记录我所创建的事物、探索的地方，以及那些值得珍藏的瞬间。</p>
+            <p className={styles.signoffNote}>悲观者总是正确，乐观者正在前行</p>
           </div>
         </div>
       </footer>

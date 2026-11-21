@@ -27,6 +27,8 @@ npm run preview -- --host 127.0.0.1 --port 5186
 # 另一个终端；需安装 Chrome、playwright-core（或用 PW_CORE 指定其路径）
 node scripts/check-motion.cjs http://127.0.0.1:5186
 node scripts/check-cloud-loop.mjs /path/to/ffmpeg
+# 移动布局回归；额外安装 Playwright WebKit，或将最后一个参数改为 chromium
+node scripts/check-mobile.cjs http://127.0.0.1:5186 chromium,webkit
 ```
 
 浏览器检查包括：普通/高 DPI 桌面、竖屏触控、限速冷启动、减少动效和省流、遮罩加载失败、键盘操作。报告、截图和指针操作录屏写入本地 `docs/motion-study/`，不进入静态站点。无录屏的采样窗口单独计算交互帧间隔和视频掉帧；完整访问的计数另存，不将冷解码或录屏开销算成稳定播放的表现。
