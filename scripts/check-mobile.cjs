@@ -30,6 +30,7 @@ async function check(browser, engine, [name, width, height, mobile]) {
     const title = page.getByRole('heading', { name: 'Build your future now' });
     const contact = page.getByRole('button', { name: 'Contact' });
     const email = page.getByRole('link', { name: '寫封郵件' });
+    assert.equal(await page.getByRole('link', { name: 'See Again' }).getAttribute('href'), 'https://library.tingjieli.shop/');
     assert.equal(await email.isVisible(), false);
     await title.waitFor();
     const signoff = page.getByText(english);
@@ -45,6 +46,8 @@ async function check(browser, engine, [name, width, height, mobile]) {
       return {
         viewport: innerWidth, scrollWidth: document.documentElement.scrollWidth,
         rows: new Set([...nav.querySelectorAll('a')].map(a => a.offsetTop)).size,
+        labelsSingleLine: [...nav.querySelectorAll('a')].every(a =>
+          box(a.firstElementChild).height < parseFloat(getComputedStyle(a).lineHeight) * 1.5),
         targets: [...nav.querySelectorAll('a')].every(a => box(a).height >= 44 && a.scrollWidth <= a.clientWidth + 1),
         gap: Math.round(box(title).top - box(header).bottom),
         footerGap: Math.round(box(footer).top - box(title.parentElement).bottom),
@@ -55,6 +58,7 @@ async function check(browser, engine, [name, width, height, mobile]) {
     assert.equal(geometry.viewport, geometry.scrollWidth);
     assert.equal(geometry.rows, width < 320 ? 2 : 1, `${name}: nav rows`);
     assert(geometry.targets, `${name}: nav target clipped or short`);
+    if (name !== 'zoomed-phone') assert(geometry.labelsSingleLine, `${name}: nav labels wrap`);
     assert(geometry.gap >= 18 && geometry.footerGap >= 95, `${name}: overlapping layout`);
     if (name !== 'zoomed-phone' && mobile) assert(geometry.footerHeight < 130, `${name}: tall footer`);
     const signoffLines = await signoff.evaluate(el => {

@@ -30,7 +30,7 @@
   .link {
     min-height: 44px;
     min-width: 0;
-    padding-inline: clamp(5px, calc(8vw - 22px), 8px);
+    padding-inline: clamp(3px, calc(8vw - 24px), 8px);
     gap: 4px;
     font-size: .8125rem;
     white-space: normal;
