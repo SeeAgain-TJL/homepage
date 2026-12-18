@@ -1,4 +1,20 @@
-.camera, .poster, .pass, .land, .camera img, .weather { position: absolute; inset: 0; pointer-events: none; }
+/* Paint the same crop before React mounts and while the full photo decodes. */
+:global(#root:empty) {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+}
+:global(#root:empty)::before { content: ''; }
+:global(#root:empty)::before, .camera {
+  background: #183944 url('../assets/seceda-wide-preview.webp?inline') center / cover no-repeat;
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  :global(#root:empty)::before, .camera { background-image: url('../assets/seceda-portrait-preview.webp?inline'); }
+}
+.poster { opacity: 0; }
+.loaded { opacity: 1; }
+:global(#root:empty)::before, .camera, .poster, .loaded, .pass, .land, .camera img, .weather { position: absolute; inset: 0; pointer-events: none; }
 .camera img, .weather { width: 100%; height: 100%; object-fit: cover; }
 /* The static matte is rasterized on the STILL, not multiplied into each
    decoded video frame. Both pictures reuse the same downloaded image. */
@@ -9,8 +25,9 @@
   .pass[data-visible='true'] { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .camera { inset: -16px -26px; }
+  :global(#root:empty)::before, .camera { inset: -16px -26px; }
+  .poster, .loaded { transition: opacity 160ms ease-out; }
 }
 @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .camera { inset: -5px -14px; }
+  :global(#root:empty)::before, .camera { inset: -5px -14px; }
 }

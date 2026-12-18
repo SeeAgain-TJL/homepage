@@ -27,6 +27,8 @@ npm run preview -- --host 127.0.0.1 --port 5186
 # 另一个终端；需安装 Chrome、playwright-core（或用 PW_CORE 指定其路径）
 node scripts/check-motion.cjs http://127.0.0.1:5186
 node scripts/check-cloud-loop.mjs /path/to/ffmpeg
+# Chrome + WebKit: pause a photo at 50% and test interrupted responses against dist/
+node scripts/check-loading.cjs
 # 移动布局回归；额外安装 Playwright WebKit，或将最后一个参数改为 chromium
 node scripts/check-mobile.cjs http://127.0.0.1:5186 chromium,webkit
 ```
